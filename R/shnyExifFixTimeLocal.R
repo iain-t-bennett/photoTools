@@ -109,7 +109,7 @@ ExifFixTimeLocalServer <- function(input, output) {
     
     t.mat <- exif_data %>%
       dplyr::slice(fileIndex()) %>%
-      dplyr::transmute(CreateDate,ModifyDate,DateTimeOriginal,TrackCreateDate,TrackModifyDate,Make,Model) %>%
+      dplyr::transmute(FileModifyDate,CreateDate,ModifyDate,DateTimeOriginal,TrackCreateDate,TrackModifyDate,Make,Model) %>%
       t()
     
     t.df <- tibble::tibble(Name = rownames(t.mat), Value = t.mat[,1])
@@ -284,6 +284,8 @@ ExifFixTimeLocalServer <- function(input, output) {
     df_new$DateTimeOriginal <- new.exif()$DateTimeOriginal
     df_new$TrackCreateDate <- new.exif()$TrackCreateDate
     df_new$TrackModifyDate <- new.exif()$TrackModifyDate
+    df_new$Make <- new.exif()$Make
+    df_new$Model <- new.exif()$Model
     
     modifyExif(original_exif = df_orig,
                new_exif = df_new)

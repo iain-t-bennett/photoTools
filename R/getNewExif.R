@@ -19,8 +19,8 @@ getNewExif <- function(files_to_read, existing_exif) {
   # find any existing exif data 
   valid_exif <- dplyr::inner_join(info.df, existing_exif, 
                                   by = c("SourceFile", "FileSize")) %>%
-    dplyr::filter(as.character(PosixFileModifyDate.x) == 
-                    as.character(PosixFileModifyDate.y)) %>%
+    dplyr::filter(substr(as.character(PosixFileModifyDate.x),1,19) == 
+                  substr(as.character(PosixFileModifyDate.y),1,19)) %>%
     dplyr::select(-PosixFileModifyDate.x) %>%
     dplyr::rename(PosixFileModifyDate = PosixFileModifyDate.y)
   

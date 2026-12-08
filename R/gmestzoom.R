@@ -10,7 +10,7 @@
 #'
 #' @examples
 gmestzoom <- function(ne_coord, sw_coord){
-  # coords as lat , long
+  # coords as long , lat
   
   latRad <- function (lat) {
     vsin = sin((lat * pi) / 180)
@@ -20,9 +20,9 @@ gmestzoom <- function(ne_coord, sw_coord){
   zoom <- function(mapPx, worldPx, fraction) {
     floor(log(mapPx / worldPx / fraction) / log(2));
   }
-  latFraction = (latRad(ne_coord[1]) - latRad(sw_coord[1])) / pi
+  latFraction = (latRad(ne_coord[2]) - latRad(sw_coord[2])) / pi
   
-  lngDiff = ne_coord[2] - sw_coord[2]
+  lngDiff = ne_coord[1] - sw_coord[1]
   lngFraction = ifelse(lngDiff < 0, lngDiff + 360 , lngDiff) / 360
   
   latZoom = zoom(640, 256, latFraction)
