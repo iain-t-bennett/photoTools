@@ -13,5 +13,5 @@ pathtofiles(paths_to_read)
 a vector of files in the given paths
 }
 \description{
-Helper function that converts a vector of paths to a vector of files in those directories
+Stops if any directory is missing, for example when a drive is not connected.
 }

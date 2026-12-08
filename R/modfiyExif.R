@@ -1,5 +1,7 @@
 #' Applies a set of changes to fix exif data
 #'
+#' Stops without moving the file if ExifTool reports an error.
+#'
 #' @param original_exif A data frame of exif data
 #' @param new_exif A data frame of exif data
 #'
@@ -112,7 +114,12 @@ modifyExif <- function(original_exif, new_exif){
       
       # make the change
       
-      exifr::exiftool_call(args = this.args, fnames = this.source)
+      exit_status <- exifr::exiftool_call(args = this.args, fnames = this.source)
+      
+      # do not move the file if the change failed
+      if (exit_status != 0){
+        stop("ExifTool failed, file not moved: ", this.source)
+      }
       
       # clean up
       if (file.exists(this.source) & file.exists(paste0(this.source,"_original"))){
@@ -138,7 +145,9 @@ modifyExif <- function(original_exif, new_exif){
       )
       
       # do the move
-      file.rename(from = this.source, to = this.target)
+      if (!file.rename(from = this.source, to = this.target)){
+        stop("Could not move ", this.source, " to ", this.target)
+      }
     }
     
     

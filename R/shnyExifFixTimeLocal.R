@@ -287,12 +287,21 @@ ExifFixTimeLocalServer <- function(input, output) {
     df_new$Make <- new.exif()$Make
     df_new$Model <- new.exif()$Model
     
-    modifyExif(original_exif = df_orig,
-               new_exif = df_new)
+    # on failure show the error and stay on this file
+    ok <- tryCatch({
+      modifyExif(original_exif = df_orig,
+                 new_exif = df_new)
+      TRUE
+    }, error = function(e){
+      shiny::showNotification(conditionMessage(e), type = "error", duration = NULL)
+      FALSE
+    })
     
     # update the counter
-    newVal <- min(fileIndex() + 1, nrow(exif_data))
-    fileIndex(newVal)
+    if (ok){
+      newVal <- min(fileIndex() + 1, nrow(exif_data))
+      fileIndex(newVal)
+    }
     
   })
   

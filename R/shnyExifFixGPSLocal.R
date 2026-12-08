@@ -426,13 +426,21 @@ ExifFixGPSLocalServer <- function(input, output) {
     
     # modify the exif and file names
     
-    modifyExif(original_exif = curr.exif,
-               new_exif = new.exif)
+    # on failure show the error and stay on this file
+    ok <- tryCatch({
+      modifyExif(original_exif = curr.exif,
+                 new_exif = new.exif)
+      TRUE
+    }, error = function(e){
+      shiny::showNotification(conditionMessage(e), type = "error", duration = NULL)
+      FALSE
+    })
     
     # update the counter
-    newVal <- min(fileIndex() + 1, nrow(exif_data))
-    
-    fileIndex(newVal)
+    if (ok){
+      newVal <- min(fileIndex() + 1, nrow(exif_data))
+      fileIndex(newVal)
+    }
   })
   
 

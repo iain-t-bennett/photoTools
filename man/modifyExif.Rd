@@ -15,5 +15,5 @@ modifyExif(original_exif, new_exif)
 a data frame of status on changes
 }
 \description{
-Applies a set of changes to fix exif data
+Stops without moving the file if ExifTool reports an error.
 }
