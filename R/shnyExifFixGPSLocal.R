@@ -1,5 +1,9 @@
 #' Enables modification of exif data
 #'
+#' If any files already have GPS coordinates the app first lists them and asks
+#' for confirmation. Confirmed files are moved to target_path with the
+#' coordinates unchanged, leaving only the other files to work through.
+#'
 #' @param exif_data The data to modify
 #' @param target_path The path to move processed files too
 #' @param api_key An api key for google maps
@@ -177,22 +181,92 @@ ExifFixGPSLocalUI <- function() {
 
 # server for the viewer
 
-ExifFixGPSLocalServer <- function(input, output) {
+ExifFixGPSLocalServer <- function(input, output, session) {
+  
+  # reloading the page starts again, so drop any files already moved
+  
+  exif_data <- dplyr::filter(exif_data, file.exists(SourceFile))
   
   # reactives for navigation through files
   
+  files <- shiny::reactiveVal(exif_data)
   fileIndex <- shiny::reactiveVal(1)
   
-  output$txtStatus <- shiny::renderText({
-    paste0(fileIndex(), "/", nrow(exif_data))
+  # the current file, anything using this waits if there are no files left
+  
+  current <- shiny::reactive({
+    shiny::req(nrow(files()) > 0)
+    dplyr::slice(files(), fileIndex())
   })
+  
+  output$txtStatus <- shiny::renderText({
+    if (nrow(files()) == 0) {
+      "No files left to fix"
+    } else {
+      paste0(fileIndex(), "/", nrow(files()))
+    }
+  })
+  
+  # on launch offer to confirm the files that already have GPS
+  
+  with_gps <- dplyr::filter(exif_data, hasGPS(exif_data))
+  
+  if (nrow(with_gps) > 0) {
+    shiny::showModal(shiny::modalDialog(
+      title = paste0(nrow(with_gps), " of ", nrow(exif_data), 
+                     " files already have GPS"),
+      shiny::p("Confirm to move these files with their GPS unchanged."),
+      shiny::div(style = "max-height: 400px; overflow-y: auto;",
+                 shiny::tableOutput("tblConfirm")),
+      footer = shiny::tagList(
+        shiny::actionButton("btnReview", "Review individually"),
+        shiny::actionButton("btnConfirm", "Confirm all")
+      )
+    ))
+  }
+  
+  output$tblConfirm <- shiny::renderTable({
+    dplyr::select(with_gps, FileName, GPSLatitude, GPSLongitude)
+  }, digits = 5)
+  
+  shiny::observeEvent(input$btnReview, {
+    shiny::removeModal()
+  })
+  
+  shiny::observeEvent(input$btnConfirm, {
+    shiny::removeModal()
+    
+    res <- confirmGPS(with_gps, target_path)
+    moved <- dplyr::filter(res, is.na(Error))
+    failed <- dplyr::filter(res, !is.na(Error))
+    
+    # moved files can still be the LOCF/NOCB photo so point to the new location
+    new_path <- function(path) {
+      dplyr::coalesce(moved$Target[match(path, moved$SourceFile)], path)
+    }
+    
+    files(
+      exif_data %>%
+        dplyr::filter(!SourceFile %in% moved$SourceFile) %>%
+        dplyr::mutate(LOCF_GPSSource = new_path(LOCF_GPSSource),
+                      NOCB_GPSSource = new_path(NOCB_GPSSource))
+    )
+    fileIndex(1)
+    
+    shiny::showNotification(paste(nrow(moved), "file(s) confirmed and moved"))
+    if (nrow(failed) > 0) {
+      shiny::showNotification(
+        paste0(nrow(failed), " file(s) not moved: ", 
+               paste(failed$Error, collapse = "; ")),
+        type = "error", duration = NULL)
+    }
+  }, once = TRUE)
   
   # reactive containing GPS coordinates nearby in time to the current file
   # create date time from google maps history
   
   nearGPS <- shiny::reactive({
-    req(fileIndex())
-    this.time <- exif_data$PosixCreateDate[fileIndex()]
+    this.time <- current()$PosixCreateDate
     
     gmap_data %>%
       dplyr::transmute(
@@ -212,7 +286,7 @@ ExifFixGPSLocalServer <- function(input, output) {
   
   locations_in_scope <- shiny::reactive({
     
-    this.df <- dplyr::slice(exif_data, fileIndex())
+    this.df <- current()
     
     loc.df <- tibble::tibble(GPSLatitude = 0,
                    GPSLongitude = 0,
@@ -252,8 +326,8 @@ ExifFixGPSLocalServer <- function(input, output) {
   # preview of the image 
   
   output$imgPre <- shiny::renderImage({
-    this.src <- exif_data$SourceFile[fileIndex()]
-    if (exif_data$FileType[fileIndex()] %in% c("JPEG", "PNG", "HEIC", "GIF")) {
+    this.src <- current()$SourceFile
+    if (current()$FileType %in% c("JPEG", "PNG", "HEIC", "GIF")) {
       # Return a list containing the filename
       list(
         src = this.src,
@@ -272,7 +346,7 @@ ExifFixGPSLocalServer <- function(input, output) {
   # LOCF & NOCB previews 
   
   output$imgLOCF <- shiny::renderImage({
-    this.src <- exif_data$LOCF_GPSSource[fileIndex()]
+    this.src <- current()$LOCF_GPSSource
     # Return a list containing the filename
     list(
       src = this.src,
@@ -285,7 +359,7 @@ ExifFixGPSLocalServer <- function(input, output) {
   }, deleteFile = FALSE)
   
   output$imgNOCB <- shiny::renderImage({
-    this.src <- exif_data$NOCB_GPSSource[fileIndex()]
+    this.src <- current()$NOCB_GPSSource
     # Return a list containing the filename
     list(
       src = this.src,
@@ -300,23 +374,23 @@ ExifFixGPSLocalServer <- function(input, output) {
   # info captions for the LOCF, NOCB and current photo
   
   output$txtLOCF <- shiny::renderText({
-    this.file <- exif_data$LOCF_GPSSource[fileIndex()]
-    this.lat <- exif_data$LOCF_GPSLatitude[fileIndex()]
-    this.long <- exif_data$LOCF_GPSLongitude[fileIndex()]
+    this.file <- current()$LOCF_GPSSource
+    this.lat <- current()$LOCF_GPSLatitude
+    this.long <- current()$LOCF_GPSLongitude
     paste0(this.file, "\n", this.lat, ",", this.long)
   })
   
   output$txtFile <- shiny::renderText({
-    this.file <- exif_data$FileName[fileIndex()]
-    this.lat <- exif_data$GPSLatitude[fileIndex()]
-    this.long <- exif_data$GPSLongitude[fileIndex()]
+    this.file <- current()$FileName
+    this.lat <- current()$GPSLatitude
+    this.long <- current()$GPSLongitude
     paste0(this.file, "\n", this.lat, ",", this.long)
   })
   
   output$txtNOCB <- shiny::renderText({
-    this.file <- exif_data$NOCB_GPSSource[fileIndex()]
-    this.lat <- exif_data$NOCB_GPSLatitude[fileIndex()]
-    this.long <- exif_data$NOCB_GPSLongitude[fileIndex()]
+    this.file <- current()$NOCB_GPSSource
+    this.lat <- current()$NOCB_GPSLatitude
+    this.long <- current()$NOCB_GPSLongitude
     paste0(this.file, "\n", this.lat, ",", this.long)
   })
   
@@ -341,7 +415,7 @@ ExifFixGPSLocalServer <- function(input, output) {
   output$pltMap <- shiny::renderPlot({
     rc <- basismap()
     
-    this.df <- dplyr::slice(exif_data, fileIndex())
+    this.df <- current()
     
     
     if (!is.na(this.df$GPSLatitude)) {
@@ -382,8 +456,7 @@ ExifFixGPSLocalServer <- function(input, output) {
   
   shiny::observeEvent(input$btnWrite, {
     
-    curr.exif <- exif_data %>%
-      dplyr::slice(fileIndex())
+    curr.exif <- current()
     
     # build the newExif
     
@@ -438,7 +511,7 @@ ExifFixGPSLocalServer <- function(input, output) {
     
     # update the counter
     if (ok){
-      newVal <- min(fileIndex() + 1, nrow(exif_data))
+      newVal <- max(min(fileIndex() + 1, nrow(files())), 1)
       fileIndex(newVal)
     }
   })
@@ -449,7 +522,7 @@ ExifFixGPSLocalServer <- function(input, output) {
   
   shiny::observeEvent(input$btnSkip, {
     # update the counter
-    newVal <- min(fileIndex() + 1, nrow(exif_data))
+    newVal <- max(min(fileIndex() + 1, nrow(files())), 1)
     
     fileIndex(newVal)
   })

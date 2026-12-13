@@ -27,7 +27,9 @@ shnyExifFixGPSLocal(
 SHINY APP
 }
 \description{
-Enables modification of exif data
+If any files already have GPS coordinates the app first lists them and asks
+for confirmation. Confirmed files are moved to target_path with the
+coordinates unchanged, leaving only the other files to work through.
 }
 \examples{
 shnyViewer
