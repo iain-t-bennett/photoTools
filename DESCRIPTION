@@ -2,7 +2,7 @@ Package: photoTools
 Title: Tools to work with photos in R
 Version: 0.0.1
 Authors@R: 
-    person("Iain", "Bennett", , "iain.t.bennett@gmail.com", role = c("aut", "cre"))
+    person("Iain", "Bennett", , "36244838+iain-t-bennett@users.noreply.github.com", role = c("aut", "cre"))
 Description: 
     Functions and shiny apps to simplify manipulation and visualisation of exif data.
 License: Apache License (>= 2)
