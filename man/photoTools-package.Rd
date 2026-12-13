@@ -11,5 +11,10 @@ Functions and shiny apps to simplify manipulation and visualisation of exif data
 \author{
 \strong{Maintainer}: Iain Bennett \email{iain.t.bennett@gmail.com}
 
+Authors:
+\itemize{
+  \item Iain Bennett \email{iain.t.bennett@gmail.com}
+}
+
 }
 \keyword{internal}

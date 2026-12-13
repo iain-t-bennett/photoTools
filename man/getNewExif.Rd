@@ -11,9 +11,6 @@ getNewExif(files_to_read, existing_exif)
 
 \item{path_to_read}{A vector of directories to search for files}
 }
-\value{
-
-}
 \description{
 Append an existing exif data set with files that have been updated/added
 }
