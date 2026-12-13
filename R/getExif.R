@@ -7,6 +7,9 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' exif <- getExif(pathtofiles("~/Pictures/import"))
+#' }
 getExif <- function(files_to_read) {
   
   selected_tags_num <- c(

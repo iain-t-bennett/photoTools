@@ -3,12 +3,14 @@
 #' Calculation source https://stackoverflow.com/questions/6048975/google-maps-v3-how-to-calculate-the-zoom-level-for-a-given-bounds
 #' @param ne_coord vector of longitude, latitude for north-east corner of box
 #' @param sw_coord vector of longitude, latitude for south-west corner of box
-#' @param minzm minimal value to return, deafult of 18
 #'
 #' @return integer value of zoom to use in a google maps api call
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' gmestzoom(ne_coord = c(2.36, 48.87), sw_coord = c(2.28, 48.84))
+#' }
 gmestzoom <- function(ne_coord, sw_coord){
   # coords as long , lat
   

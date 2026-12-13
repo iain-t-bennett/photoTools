@@ -13,5 +13,7 @@ SHINY APP
 shnyViewer that shows EXIF data for an image
 }
 \examples{
-shnyViewer
+\dontrun{
+shnyExifViewer()
+}
 }

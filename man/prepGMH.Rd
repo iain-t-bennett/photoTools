@@ -15,3 +15,8 @@ tibble containing processed data
 \description{
 Reference: https://www.chipoglesby.com/2018/03/2018-analyzing-google-location-historyII/
 }
+\examples{
+\dontrun{
+gmh <- prepGMH(takeoutjson = "~/Downloads/Takeout/Records.json")
+}
+}

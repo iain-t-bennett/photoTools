@@ -4,7 +4,9 @@
 #' @export
 #'
 #' @examples
-#' shnyViewer
+#' \dontrun{
+#' shnyExifViewer()
+#' }
 shnyExifViewer <- function(){
   if (interactive()) {
     options(shiny.maxRequestSize = 20 * 1024^2)

@@ -1,10 +1,16 @@
 #' shnyViewer that shows EXIF data for an image
 #'
+#' @param exif_data A data frame from getExif
+#' @param apikey An api key for google maps
+#'
 #' @return SHINY APP
 #' @export
 #'
 #' @examples
-#' shnyViewer
+#' \dontrun{
+#' # needs a google maps api key
+#' shnyExifViewerLocal(exif_data = getExif(pathtofiles("~/Pictures/import")))
+#' }
 shnyExifViewerLocal <- function(exif_data, apikey = Sys.getenv("GOOGLE_MAPS_APIKEY")){
   
   if (interactive()) {

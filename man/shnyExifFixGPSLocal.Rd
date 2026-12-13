@@ -32,5 +32,11 @@ for confirmation. Confirmed files are moved to target_path with the
 coordinates unchanged, leaving only the other files to work through.
 }
 \examples{
-shnyViewer
+\dontrun{
+# needs a google maps api key
+shnyExifFixGPSLocal(exif_data = getExif(pathtofiles("~/Pictures/import")),
+                    target_path = "~/Pictures/located",
+                    gmap_data = prepGMH("~/Downloads/Takeout/Records.json"),
+                    lib_exif = getExif(pathtofiles("~/Pictures/library")))
+}
 }

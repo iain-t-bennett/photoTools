@@ -9,6 +9,13 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' old_exif <- getExif("~/Pictures/import/photo.jpg")
+#' new_exif <- old_exif
+#' new_exif$Directory <- "~/Pictures/sorted"
+#' new_exif$Make <- "Apple"
+#' modifyExif(original_exif = old_exif, new_exif = new_exif)
+#' }
 modifyExif <- function(original_exif, new_exif){
   
   assertthat::assert_that(

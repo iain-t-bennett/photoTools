@@ -17,3 +17,12 @@ a data frame of status on changes
 \description{
 Stops without moving the file if ExifTool reports an error.
 }
+\examples{
+\dontrun{
+old_exif <- getExif("~/Pictures/import/photo.jpg")
+new_exif <- old_exif
+new_exif$Directory <- "~/Pictures/sorted"
+new_exif$Make <- "Apple"
+modifyExif(original_exif = old_exif, new_exif = new_exif)
+}
+}

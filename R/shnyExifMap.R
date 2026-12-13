@@ -4,6 +4,10 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' # needs a google maps api key
+#' shnyExifMap()
+#' }
 shnyExifMap <- function(){
   if (interactive()) {
     options(shiny.maxRequestSize = 20 * 1024^2)

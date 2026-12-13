@@ -1,12 +1,19 @@
 #' Append an existing exif data set with files that have been updated/added
 #'
-#' @param path_to_read A vector of directories to search for files
+#' @param files_to_read A vector of files to read
 #' @param existing_exif A tibble containing previously read exif data
 #'
-#' @return
+#' @return tibble of exif data for files_to_read, reusing existing_exif for
+#' files that have not changed
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' files <- pathtofiles("~/Pictures/library")
+#' old_exif <- getExif(files)
+#' # later, only read files that are new or changed
+#' new_exif <- getNewExif(files_to_read = files, existing_exif = old_exif)
+#' }
 getNewExif <- function(files_to_read, existing_exif) {
   
   # get info on the files to read

@@ -7,10 +7,22 @@
 getNewExif(files_to_read, existing_exif)
 }
 \arguments{
-\item{existing_exif}{A tibble containing previously read exif data}
+\item{files_to_read}{A vector of files to read}
 
-\item{path_to_read}{A vector of directories to search for files}
+\item{existing_exif}{A tibble containing previously read exif data}
+}
+\value{
+tibble of exif data for files_to_read, reusing existing_exif for
+files that have not changed
 }
 \description{
 Append an existing exif data set with files that have been updated/added
+}
+\examples{
+\dontrun{
+files <- pathtofiles("~/Pictures/library")
+old_exif <- getExif(files)
+# later, only read files that are new or changed
+new_exif <- getNewExif(files_to_read = files, existing_exif = old_exif)
+}
 }

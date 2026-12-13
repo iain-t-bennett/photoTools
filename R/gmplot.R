@@ -12,6 +12,10 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' # needs a google maps api key
+#' gmplot(c(48.858, 2.294), api_key = "YOUR_API_KEY")
+#' }
 gmplot <- function(coords_to_fit,
                     maxzoom = 18, 
                     api_key = Sys.getenv("GOOGLE_MAPS_APIKEY"),

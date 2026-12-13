@@ -20,5 +20,10 @@ SHINY APP
 Enables modification of exif data
 }
 \examples{
-shnyViewer
+\dontrun{
+library_exif <- getExif(pathtofiles("~/Pictures/library"))
+shnyExifFixTimeLocal(exif_data = getExif(pathtofiles("~/Pictures/import")),
+                     target_path = "~/Pictures/dated",
+                     existing_filenames = library_exif$FileName)
+}
 }

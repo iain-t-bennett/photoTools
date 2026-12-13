@@ -14,7 +14,13 @@
 #' @export
 #'
 #' @examples
-#' shnyViewer
+#' \dontrun{
+#' # needs a google maps api key
+#' shnyExifFixGPSLocal(exif_data = getExif(pathtofiles("~/Pictures/import")),
+#'                     target_path = "~/Pictures/located",
+#'                     gmap_data = prepGMH("~/Downloads/Takeout/Records.json"),
+#'                     lib_exif = getExif(pathtofiles("~/Pictures/library")))
+#' }
 shnyExifFixGPSLocal <- function(exif_data,
                                 target_path,
                                 api_key = Sys.getenv("GOOGLE_MAPS_APIKEY"),

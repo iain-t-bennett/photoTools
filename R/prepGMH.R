@@ -8,6 +8,9 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' gmh <- prepGMH(takeoutjson = "~/Downloads/Takeout/Records.json")
+#' }
 prepGMH <- function(takeoutjson){
   
   # read the data exported from google maps

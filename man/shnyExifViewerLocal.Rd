@@ -6,6 +6,11 @@
 \usage{
 shnyExifViewerLocal(exif_data, apikey = Sys.getenv("GOOGLE_MAPS_APIKEY"))
 }
+\arguments{
+\item{exif_data}{A data frame from getExif}
+
+\item{apikey}{An api key for google maps}
+}
 \value{
 SHINY APP
 }
@@ -13,5 +18,8 @@ SHINY APP
 shnyViewer that shows EXIF data for an image
 }
 \examples{
-shnyViewer
+\dontrun{
+# needs a google maps api key
+shnyExifViewerLocal(exif_data = getExif(pathtofiles("~/Pictures/import")))
+}
 }

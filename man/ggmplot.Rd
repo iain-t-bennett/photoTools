@@ -30,3 +30,9 @@ a ggplot scaled to fit coords_to_fit with a static map background
 \description{
 Similar to gmplot but using ggmap package
 }
+\examples{
+\dontrun{
+# needs a google maps api key
+ggmplot(c(48.858, 2.294), api_key = "YOUR_API_KEY")
+}
+}

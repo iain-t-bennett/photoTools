@@ -9,6 +9,9 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' files <- pathtofiles(c("~/Pictures/import", "~/Pictures/video"))
+#' }
 pathtofiles <- function(paths_to_read){
   missing_paths <- paths_to_read[!dir.exists(paths_to_read)]
   if (length(missing_paths) > 0){

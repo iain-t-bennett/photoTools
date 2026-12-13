@@ -8,7 +8,12 @@
 #' @export
 #'
 #' @examples
-#' shnyViewer
+#' \dontrun{
+#' library_exif <- getExif(pathtofiles("~/Pictures/library"))
+#' shnyExifFixTimeLocal(exif_data = getExif(pathtofiles("~/Pictures/import")),
+#'                      target_path = "~/Pictures/dated",
+#'                      existing_filenames = library_exif$FileName)
+#' }
 shnyExifFixTimeLocal <- function(exif_data, target_path, existing_filenames){
   
   if (interactive()) {

@@ -18,6 +18,13 @@
 #'   \item "target only": not in the source
 #' }
 #' @export
+#'
+#' @examples
+#' \dontrun{
+#' status <- backupStatus(sources = "~/Pictures/2026",
+#'                        targets = "/Volumes/Backup/Pictures/2026")
+#' dplyr::count(status, Action)
+#' }
 backupStatus <- function(sources, targets){
   
   assertthat::assert_that(
@@ -70,6 +77,12 @@ backupStatus <- function(sources, targets){
 #'
 #' @return the rows of status that needed copying, with a logical column Copied
 #' @export
+#'
+#' @examples
+#' \dontrun{
+#' status <- backupStatus("~/Pictures/2026", "/Volumes/Backup/Pictures/2026")
+#' result <- backupFiles(status)
+#' }
 backupFiles <- function(status){
   
   to_copy <- dplyr::filter(status, Action %in% c("copy", "recopy"))

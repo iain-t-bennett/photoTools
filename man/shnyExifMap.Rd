@@ -12,3 +12,9 @@ SHINY APP
 \description{
 shnyExifMap shows EXIF data on a google map
 }
+\examples{
+\dontrun{
+# needs a google maps api key
+shnyExifMap()
+}
+}

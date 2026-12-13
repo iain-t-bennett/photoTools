@@ -29,3 +29,10 @@ Stops if a directory and its parent are both missing, as this usually means
 a drive is not connected. If only the directory itself is missing it is
 treated as empty, for example a folder for a new year.
 }
+\examples{
+\dontrun{
+status <- backupStatus(sources = "~/Pictures/2026",
+                       targets = "/Volumes/Backup/Pictures/2026")
+dplyr::count(status, Action)
+}
+}

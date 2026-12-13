@@ -15,3 +15,8 @@ a vector of files in the given paths
 \description{
 Stops if any directory is missing, for example when a drive is not connected.
 }
+\examples{
+\dontrun{
+files <- pathtofiles(c("~/Pictures/import", "~/Pictures/video"))
+}
+}

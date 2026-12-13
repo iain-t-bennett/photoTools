@@ -18,3 +18,9 @@ marked "conflict" or "target only" are never changed. Each file is copied
 under a temporary name and only renamed once its size has been checked, so
 an interrupted copy does not look like a finished one.
 }
+\examples{
+\dontrun{
+status <- backupStatus("~/Pictures/2026", "/Volumes/Backup/Pictures/2026")
+result <- backupFiles(status)
+}
+}

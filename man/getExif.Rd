@@ -15,3 +15,8 @@ tibble containing key exif data
 \description{
 Returns selected exifTags and pad any missing tags
 }
+\examples{
+\dontrun{
+exif <- getExif(pathtofiles("~/Pictures/import"))
+}
+}
