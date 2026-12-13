@@ -73,6 +73,10 @@ backupStatus <- function(sources, targets){
 #' under a temporary name and only renamed once its size has been checked, so
 #' an interrupted copy does not look like a finished one.
 #'
+#' A missing TargetDir is only created if its parent exists, the same rule as
+#' \code{backupStatus}. So if a drive is disconnected during the backup, the
+#' remaining files fail rather than being written to a new folder elsewhere.
+#'
 #' @param status A tibble from \code{backupStatus}
 #'
 #' @return the rows of status that needed copying, with a logical column Copied
@@ -87,13 +91,17 @@ backupFiles <- function(status){
   
   to_copy <- dplyr::filter(status, Action %in% c("copy", "recopy"))
   
-  copy_one <- function(from, to){
+  copy_one <- function(from, to, target_dir){
     partial <- paste0(to, ".partial")
     on.exit(unlink(partial))
     
-    dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)
+    target_ok <- dir.exists(target_dir) ||
+      (dir.exists(dirname(target_dir)) && dir.create(target_dir))
     
-    ok <- file.copy(from, partial, overwrite = TRUE) &&
+    ok <- target_ok &&
+      (dir.exists(dirname(to)) || 
+         dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)) &&
+      file.copy(from, partial, overwrite = TRUE) &&
       isTRUE(file.size(partial) == file.size(from)) &&
       file.rename(partial, to)
     
@@ -103,7 +111,8 @@ backupFiles <- function(status){
   
   to_copy$Copied <- vapply(seq_len(nrow(to_copy)), function(i){
     copy_one(from = file.path(to_copy$SourceDir[i], to_copy$FileName[i]),
-             to = file.path(to_copy$TargetDir[i], to_copy$FileName[i]))
+             to = file.path(to_copy$TargetDir[i], to_copy$FileName[i]),
+             target_dir = to_copy$TargetDir[i])
   }, logical(1))
   
   if (any(!to_copy$Copied)){

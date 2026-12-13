@@ -18,6 +18,11 @@ marked "conflict" or "target only" are never changed. Each file is copied
 under a temporary name and only renamed once its size has been checked, so
 an interrupted copy does not look like a finished one.
 }
+\details{
+A missing TargetDir is only created if its parent exists, the same rule as
+\code{backupStatus}. So if a drive is disconnected during the backup, the
+remaining files fail rather than being written to a new folder elsewhere.
+}
 \examples{
 \dontrun{
 status <- backupStatus("~/Pictures/2026", "/Volumes/Backup/Pictures/2026")

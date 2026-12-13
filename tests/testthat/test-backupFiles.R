@@ -74,3 +74,16 @@ test_that("failed copies are reported", {
   expect_false(res$Copied)
   expect_length(list.files(d$target), 0)
 })
+
+test_that("a target that disappears during the backup is not recreated", {
+  d <- local_dirs()
+  write_file("photo", d$source, "2027-01/a.jpg")
+  drive <- file.path(d$target, "drive")
+  dir.create(drive)
+  target <- file.path(drive, "Photo")
+  status <- backupStatus(d$source, target)
+  unlink(drive, recursive = TRUE)
+  expect_warning(capture.output(res <- backupFiles(status)), "could not be backed up")
+  expect_false(res$Copied)
+  expect_false(dir.exists(drive))
+})
