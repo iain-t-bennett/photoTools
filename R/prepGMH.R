@@ -1,6 +1,9 @@
 
 #' Prepares a location history from google takeout
 #'
+#' Records without a position, accuracy or timestamp are dropped. Other fields,
+#' such as source, are optional.
+#'
 #' Reference: https://www.chipoglesby.com/2018/03/2018-analyzing-google-location-historyII/
 #' @param takeoutjson A "Location History.json" file from google
 #'
@@ -18,9 +21,9 @@ prepGMH <- function(takeoutjson){
   locs <- history$locations
   
   hist2loc <- function(x){
-    null_vec <- rep(NA, 5)
-    rc <- c(x$latitudeE7, x$longitudeE7, x$accuracy, x$timestamp, x$source)
-    if(length(rc)!=5){
+    null_vec <- rep(NA, 4)
+    rc <- c(x$latitudeE7, x$longitudeE7, x$accuracy, x$timestamp)
+    if(length(rc)!=4){
       rc <- null_vec
     } 
     return(rc)
@@ -28,14 +31,13 @@ prepGMH <- function(takeoutjson){
   
   mtrx <- lapply(history$locations, hist2loc) %>%
     unlist() %>%
-    matrix(ncol = 5, byrow = TRUE) 
+    matrix(ncol = 4, byrow = TRUE) 
   
   Gmap0 <- tibble::tibble(
                          GPSLatitude = as.numeric(mtrx[,1]) / (10 ^7), 
                          GPSLongitude = as.numeric(mtrx[,2]) / (10 ^7),
                          Accuracy = as.numeric(mtrx[,3]),
-                         CreateDateC = mtrx[,4],
-                         Source = mtrx[,5]
+                         CreateDateC = mtrx[,4]
                          )
   
 
@@ -44,8 +46,7 @@ prepGMH <- function(takeoutjson){
     dplyr::filter(!is.na(GPSLatitude),
                   !is.na(GPSLongitude),
                   !is.na(Accuracy),
-                  !is.na(CreateDateC),
-                  !is.na(Source)) %>%
+                  !is.na(CreateDateC)) %>%
     dplyr::mutate(CreateDate = as.POSIXct(substr(CreateDateC,1,19), format = "%Y-%m-%dT%H:%M:%OS"),
            AccuracyCat = ifelse(Accuracy < 800, "high", ifelse(Accuracy > 5000, "low", "mid"))
            ) 

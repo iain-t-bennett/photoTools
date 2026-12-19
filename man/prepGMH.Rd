@@ -13,6 +13,10 @@ prepGMH(takeoutjson)
 tibble containing processed data
 }
 \description{
+Records without a position, accuracy or timestamp are dropped. Other fields,
+such as source, are optional.
+}
+\details{
 Reference: https://www.chipoglesby.com/2018/03/2018-analyzing-google-location-historyII/
 }
 \examples{
