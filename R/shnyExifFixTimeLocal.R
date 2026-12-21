@@ -85,7 +85,7 @@ ExifFixTimeLocalUI <- function() {
 
 # server for the viewer
 
-ExifFixTimeLocalServer <- function(input, output) {
+ExifFixTimeLocalServer <- function(input, output, session) {
 
   # convert NA to "" for relevant variables
   
@@ -99,6 +99,16 @@ ExifFixTimeLocalServer <- function(input, output) {
   
   fileIndex <- reactiveVal(1)
   
+  # The form fields have the file's index in their id. After Write the browser
+  # needs a moment to draw the next form, and with shared ids a second click in
+  # that moment would write the previous file's date to the next file. With an
+  # id per file the values are NULL until that file's own form has arrived.
+  field_id <- function(name, i = fileIndex()) paste0(name, "_", i)
+  field <- function(name) input[[field_id(name)]]
+  fields_ready <- reactive({
+    !any(vapply(c("txtDate", "txtTime", "txtMake", "txtModel"),
+                function(x) is.null(field(x)), logical(1)))
+  })
   
 
   output$txtFile <- renderText({
@@ -140,10 +150,10 @@ ExifFixTimeLocalServer <- function(input, output) {
     
 
     list(
-      dateInput("txtDate", label = "Date", value = DT),
-      textInput("txtTime", label = "Time", value = TM),
-      textInput("txtMake", label = "Make", value = MAKE),
-      textInput("txtModel", label = "Model", value = MODEL)
+      dateInput(field_id("txtDate"), label = "Date", value = DT),
+      textInput(field_id("txtTime"), label = "Time", value = TM),
+      textInput(field_id("txtMake"), label = "Make", value = MAKE),
+      textInput(field_id("txtModel"), label = "Model", value = MODEL)
     )
     
     
@@ -152,8 +162,9 @@ ExifFixTimeLocalServer <- function(input, output) {
   
   
   new.name <- reactive({
-    tm <- input$txtTime
-    dt <- input$txtDate
+    req(fields_ready())
+    tm <- field("txtTime")
+    dt <- field("txtDate")
     tm2 <- ifelse(tm %in% c("", "U"), "05:55:55", tm)
     
     dtmO <- paste(format(dt, format ="%Y:%m:%d"), tm2)
@@ -190,8 +201,9 @@ ExifFixTimeLocalServer <- function(input, output) {
   })
   
   new.exif <- reactive({
-    tm <- input$txtTime
-    dt <- input$txtDate
+    req(fields_ready())
+    tm <- field("txtTime")
+    dt <- field("txtDate")
     tm2 <- ifelse(tm %in% c("", "U"), "05:55:55", tm)
     
     dtmO <- paste(format(dt, format ="%Y:%m:%d"), tm2)
@@ -210,8 +222,8 @@ ExifFixTimeLocalServer <- function(input, output) {
         DateTimeOriginal = dtm,
         TrackCreateDate = "",
         TrackModifyDate = "",
-        Make = input$txtMake,
-        Model = input$txtModel)
+        Make = field("txtMake"),
+        Model = field("txtModel"))
     } else {
       rc <- tibble::tibble(
         CreateDate = dtm,
@@ -219,8 +231,8 @@ ExifFixTimeLocalServer <- function(input, output) {
         DateTimeOriginal = dtm,
         TrackCreateDate = dtm,
         TrackModifyDate = dtm,
-        Make = input$txtMake,
-        Model = input$txtModel)
+        Make = field("txtMake"),
+        Model = field("txtModel"))
     }
     
     rc
@@ -274,7 +286,12 @@ ExifFixTimeLocalServer <- function(input, output) {
   # write button
   
   observeEvent(input$btnWrite, {
-    # TODO modify code to go here
+    # the form for this file has not arrived yet: write nothing
+    if (!fields_ready()){
+      shiny::showNotification("Still loading this file, click Write again",
+                              type = "warning")
+      return()
+    }
     
     df_orig <- exif_data %>%
       dplyr::slice(fileIndex())
