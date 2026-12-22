@@ -17,8 +17,6 @@ Imports:
     magrittr,
     httr,
     RgoogleMaps,
-    jsonlite,
-    lutz,
     zoo,
     geosphere,
     shiny (>= 1.0),

@@ -7,7 +7,6 @@
 #' @param exif_data The data to modify
 #' @param target_path The path to move processed files too
 #' @param api_key An api key for google maps
-#' @param gmap_data A data frame from prepGMH
 #' @param lib_exif A data frame from getExif  
 #'
 #' @return SHINY APP
@@ -18,13 +17,11 @@
 #' # needs a google maps api key
 #' shnyExifFixGPSLocal(exif_data = getExif(pathtofiles("~/Pictures/import")),
 #'                     target_path = "~/Pictures/located",
-#'                     gmap_data = prepGMH("~/Downloads/Takeout/Records.json"),
 #'                     lib_exif = getExif(pathtofiles("~/Pictures/library")))
 #' }
 shnyExifFixGPSLocal <- function(exif_data,
                                 target_path,
                                 api_key = Sys.getenv("GOOGLE_MAPS_APIKEY"),
-                                gmap_data,
                                 lib_exif) {
   if (interactive()) {
     
@@ -35,16 +32,6 @@ shnyExifFixGPSLocal <- function(exif_data,
     }
     
     # prepare the data
-    
-    # clean the gmap data from google to only keep likely points
-    
-    gmap_clean <- gmap_data %>%
-      dplyr::filter(Accuracy < 500,!(GPSLatitude == 0 &
-                                       GPSLongitude == 0)) %>%
-      dplyr::transmute(GPSDate = local_time,
-                       Source = "X",
-                       GPSLatitude,
-                       GPSLongitude)
     
     # find the LOCF and NOCB photos
     # for library only use original GPS points for imputation
@@ -123,7 +110,6 @@ shnyExifFixGPSLocal <- function(exif_data,
     assign("exif_data", exif_data2, server_env)
     assign("target_path", target_path, server_env)
     assign("api_key", api_key, server_env)
-    assign("gmap_data", gmap_clean, server_env)
     
     # server/ui functions
     this_server <- ExifFixGPSLocalServer
@@ -267,24 +253,6 @@ ExifFixGPSLocalServer <- function(input, output, session) {
         type = "error", duration = NULL)
     }
   }, once = TRUE)
-  
-  # reactive containing GPS coordinates nearby in time to the current file
-  # create date time from google maps history
-  
-  nearGPS <- shiny::reactive({
-    this.time <- current()$PosixCreateDate
-    
-    gmap_data %>%
-      dplyr::transmute(
-        targetDate = this.time,
-        GPSDate,
-        diff = (as.numeric(GPSDate - as.numeric(targetDate))) /
-          (60 * 60),
-        GPSLatitude,
-        GPSLongitude
-      ) %>%
-      dplyr::filter(abs(diff) < 12)
-  })
   
   # reactive containing GPS coordinates to be considered in sizing and 
   # centering the map
@@ -440,14 +408,6 @@ ExifFixGPSLocalServer <- function(input, output, session) {
       rc <- rc +
         ggplot2::geom_hline(aes(yintercept = NOCB_GPSLatitude, color = "NOCB"), data = this.df) +
         ggplot2::geom_vline(aes(xintercept = NOCB_GPSLongitude, color = "NOCB"), data = this.df)
-    }
-    
-    if (nrow(nearGPS()) > 0) {
-      rc <- rc +
-        ggplot2::geom_label(aes(y = GPSLatitude, 
-                                x = GPSLongitude, 
-                                label = round(diff,1)),
-                            data = nearGPS())
     }
     
     rc

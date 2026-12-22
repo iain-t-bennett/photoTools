@@ -8,7 +8,6 @@ shnyExifFixGPSLocal(
   exif_data,
   target_path,
   api_key = Sys.getenv("GOOGLE_MAPS_APIKEY"),
-  gmap_data,
   lib_exif
 )
 }
@@ -18,8 +17,6 @@ shnyExifFixGPSLocal(
 \item{target_path}{The path to move processed files too}
 
 \item{api_key}{An api key for google maps}
-
-\item{gmap_data}{A data frame from prepGMH}
 
 \item{lib_exif}{A data frame from getExif}
 }
@@ -36,7 +33,6 @@ coordinates unchanged, leaving only the other files to work through.
 # needs a google maps api key
 shnyExifFixGPSLocal(exif_data = getExif(pathtofiles("~/Pictures/import")),
                     target_path = "~/Pictures/located",
-                    gmap_data = prepGMH("~/Downloads/Takeout/Records.json"),
                     lib_exif = getExif(pathtofiles("~/Pictures/library")))
 }
 }
